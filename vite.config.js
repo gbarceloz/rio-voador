@@ -6,8 +6,8 @@ const { headers } = JSON.parse(readFileSync(new URL('./vercel.json', import.meta
 const seguranca = Object.fromEntries(headers[0].headers.map((h) => [h.key, h.value]));
 
 // Na Vercel, o endereço dos ventos atualizados sai do próprio repositório: ramo "dados", mantido pelo GitHub Actions.
-const { VERCEL_GIT_REPO_OWNER: dono, VERCEL_GIT_REPO_SLUG: repo } = process.env;
-if (!process.env.VITE_DADOS_URL && dono && repo) process.env.VITE_DADOS_URL = `https://raw.githubusercontent.com/${dono}/${repo}/dados/ventos.bin`;
+const { VERCEL, VERCEL_GIT_REPO_OWNER: dono = 'gbarceloz', VERCEL_GIT_REPO_SLUG: repo = 'rio-voador' } = process.env;
+if (!process.env.VITE_DADOS_URL && VERCEL) process.env.VITE_DADOS_URL = `https://raw.githubusercontent.com/${dono}/${repo}/dados/ventos.bin`;
 
 export default defineConfig({
   base: './',
