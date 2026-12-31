@@ -1,6 +1,6 @@
-dados
-dev
-modelos
-test
-node_modules
-dist
+/dados
+/dev
+/modelos
+/test
+/node_modules
+/dist
