@@ -1,0 +1,36 @@
+name: Atualizar os ventos
+# A NOAA publica 4 rodadas por dia (0h, 6h, 12h e 18h UTC), prontas umas 4 a 5 horas depois.
+on:
+  schedule:
+    - cron: '40 4,10,16,22 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ventos
+  cancel-in-progress: false
+jobs:
+  ventos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with: { python-version: '3.12', cache: pip, cache-dependency-path: dados/requirements.txt }
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with: { node-version: 24 }
+      - run: pip install -r dados/requirements.txt
+      - run: mkdir saida && python dados/ventos.py saida/ventos.bin
+      - run: node dev/conferir-ventos.mjs saida/ventos.bin
+      # O ramo "dados" guarda só o arquivo mais novo, num único commit, para o repositório não crescer 10 MB por dia.
+      - name: Publicar no ramo "dados"
+        working-directory: saida
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q -b dados
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add ventos.bin
+          git commit -qm "Ventos de $(date -u +'%d/%m/%Y %Hh UTC')"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" push -qf "https://github.com/${GITHUB_REPOSITORY}.git" dados

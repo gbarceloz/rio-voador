@@ -1,0 +1,23 @@
+{
+  "name": "rio-voador",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "De onde veio a chuva da sua cidade: o caminho real do ar nos últimos 5 dias, contado numa cena 3D.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test",
+    "ventos": "python3 dados/ventos.py public/data/ventos.bin",
+    "conferir": "node dev/verificar.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/encode-sans": "^6.0.3",
+    "@fontsource-variable/truculenta": "^6.0.3",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.6"
+  }
+}

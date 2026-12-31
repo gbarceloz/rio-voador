@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rio Voador: de onde veio a chuva da sua cidade</title>
+<meta name="description" content="Existe um rio passando por cima da sua cabeça. Digite sua cidade e veja, em 3D, o caminho que o ar daí fez nos últimos 5 dias e quando chove de novo.">
+<meta name="theme-color" content="#04120d">
+<meta property="og:title" content="Rio Voador"><meta property="og:description" content="De onde veio a chuva da sua cidade."><meta property="og:type" content="website"><meta property="og:locale" content="pt_BR">
+<link rel="icon" href="./icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<a class="pular" href="#resposta">Ir direto para a próxima chuva</a>
+<div id="entrada" aria-hidden="true"><p>Rio Voador</p><span><i id="carga"></i></span></div>
+<canvas id="tela" aria-hidden="true"></canvas>
+<div id="fundo-parado" aria-hidden="true"></div>
+
+<header id="topo">
+  <a class="marca" href="#abertura">Rio Voador</a>
+  <button type="button" id="trocar">Trocar cidade</button>
+  <button type="button" id="som" aria-pressed="false">Ligar o som</button>
+</header>
+<nav id="regua" aria-label="Partes da história"></nav>
+
+<div id="veu" aria-hidden="true"></div>
+<main>
+<section data-cena="abertura" id="abertura" aria-labelledby="titulo" style="--telas:1.9">
+  <div class="tela">
+    <div class="texto passo abre" data-de="0" data-ate=".55">
+      <h1 id="titulo">Existe um rio passando por cima da sua cabeça</h1>
+      <p id="prova" class="apoio" aria-live="polite">Refazendo o caminho do ar com os ventos dos últimos 5 dias…</p>
+      <form id="busca" autocomplete="off" role="search">
+        <label for="cidade">Sua cidade</label>
+        <div class="campo">
+          <input id="cidade" type="text" role="combobox" aria-expanded="false" aria-controls="sugestoes" aria-autocomplete="list" placeholder="Recife, Ouro Preto, Asunción" enterkeyhint="search" spellcheck="false">
+          <button type="submit">Ver de onde veio</button>
+          <ul id="sugestoes" role="listbox" aria-label="Cidades encontradas" hidden></ul>
+        </div>
+        <p class="nota"><span id="aviso" role="status"></span> <button type="button" class="link" id="local">Usar minha localização</button></p>
+      </form>
+    </div>
+    <div class="texto passo alto" data-de=".68" data-ate="2"><p class="fala">Existe um rio passando por cima da sua cabeça. Role a página para subir até ele.</p></div>
+  </div>
+</section>
+
+<section data-cena="oceano" id="oceano" aria-labelledby="t-oceano" style="--telas:3.2">
+  <div class="tela">
+    <div class="texto passo baixo" data-de="0" data-ate=".34"><h2 id="t-oceano" class="largo">Tudo começa no Atlântico</h2></div>
+    <div class="texto passo alto" data-de=".42" data-ate=".66"><p class="fala">O Sol esquenta o mar e uma parte da água sobe. Vira vapor, e ninguém vê.</p></div>
+    <div class="texto passo alto" data-de=".74" data-ate="2"><p class="fala" id="vento">O vento empurra esse vapor para dentro do Brasil.</p></div>
+  </div>
+</section>
+
+<section data-cena="floresta" id="floresta" aria-labelledby="t-floresta" style="--telas:4.4">
+  <div class="tela">
+    <div class="texto passo baixo" data-de="0" data-ate=".22"><h2 id="t-floresta">Na floresta, ele cai como chuva</h2></div>
+    <div class="texto passo esq" data-de=".44" data-ate=".60"><p class="fala">As árvores bebem essa água pela raiz e devolvem pelas folhas. Uma árvore grande solta centenas de litros por dia.</p></div>
+    <div class="texto passo baixo" data-de=".66" data-ate=".82"><p class="fala grande">É como se chovesse ao contrário.</p></div>
+    <div class="texto passo baixo" data-de=".88" data-ate="2"><p class="fala">E a mesma água volta para o céu, pronta para seguir viagem.</p></div>
+  </div>
+</section>
+
+<section data-cena="rio" id="rio" aria-labelledby="t-rio" style="--telas:3.6">
+  <div class="tela">
+    <div class="texto passo alto" data-de="0" data-ate=".20"><p class="fala">Lá em cima, a névoa de milhões de árvores se junta.</p></div>
+    <div class="texto passo alto" data-de=".30" data-ate=".60"><h2 id="t-rio" class="largo">E vira um rio</h2><p class="apoio">Cada fio que você vê é o vento de verdade das últimas 48 horas, na altura e no lugar em que ele passou.</p></div>
+    <div class="texto passo baixo" data-de=".68" data-ate="2"><p class="fala" id="vazao">Ele leva tanta água quanto os maiores rios do mundo.</p></div>
+  </div>
+</section>
+
+<section data-cena="andes" id="andes" aria-labelledby="t-andes" style="--telas:3.8">
+  <div class="tela">
+    <div class="texto passo alto" data-de="0" data-ate=".28"><h2 id="t-andes" class="fino">Até bater numa parede de 6 mil metros</h2></div>
+    <div class="texto passo esq" data-de=".36" data-ate=".60"><p class="fala">Os Andes não deixam o vapor passar. Sem ter para onde ir, o rio dobra para o sul.</p></div>
+    <div class="texto passo alto" data-de=".70" data-ate="2"><p class="fala" id="chegou">Ele desce pela Bolívia e pelo Paraguai e se espalha pelo centro-sul do Brasil.</p></div>
+  </div>
+</section>
+
+<section data-cena="tempestade" id="tempestade" aria-labelledby="t-tempestade" style="--telas:3.8">
+  <div class="tela">
+    <div class="texto passo alto" data-de="0" data-ate=".34"><h2 id="t-tempestade">Quando encontra ar frio, a nuvem fecha</h2></div>
+    <div class="texto passo baixo" data-de=".47" data-ate=".60"><p class="fala">E cai a primeira gota.</p></div>
+    <div class="texto passo meio" data-de=".74" data-ate="2"><p class="fala grande" id="pergunta">Quando chove na sua cidade?</p></div>
+  </div>
+</section>
+
+<section data-cena="resposta" id="resposta" aria-labelledby="t-chuva">
+  <div id="mapa-parado"></div>
+  <div class="rotulos" id="rotulos" aria-hidden="true"></div>
+  <div class="coluna">
+    <article class="quando">
+      <h2 id="t-chuva"><span id="chuva-rotulo">Próxima chuva</span> <strong id="chuva-hora">calculando…</strong></h2>
+      <div id="conta" role="timer" hidden></div>
+      <p id="chuva-detalhe" class="apoio"></p>
+      <p id="chuva-origem"></p>
+      <button type="button" id="calendario" class="forte" hidden>Pôr no calendário</button>
+      <p class="nota" id="chuva-fonte"></p>
+    </article>
+
+    <article class="caminho" aria-labelledby="t-caminho">
+      <h2 id="t-caminho">O caminho do ar até aqui</h2>
+      <p id="distancia" class="apoio"></p>
+      <ol id="dias"></ol>
+    </article>
+
+    <article class="origem" aria-labelledby="t-origem">
+      <h2 id="t-origem">Onde essa água entrou no ar</h2>
+      <p class="apoio">Toda vez que o ar ficou mais úmido no caminho, anotamos o que havia embaixo dele.</p>
+      <ul id="origem" class="barras"></ul>
+    </article>
+
+    <article class="dez" aria-labelledby="t-dez">
+      <h2 id="t-dez">Os próximos 10 dias</h2>
+      <p class="apoio" id="dez-resumo"></p>
+      <ol id="dez" class="colunas"></ol>
+    </article>
+  </div>
+</section>
+</main>
+
+<footer id="fim">
+  <div class="pe">
+    <h2>Até onde confiar nisto</h2>
+    <div class="duas">
+      <div>
+        <p>O site segue 60 pontos de ar em volta da sua cidade, em cinco alturas, e anda com eles para trás no tempo usando o vento medido e calculado pela NOAA. Quando os 60 concordam, a resposta é firme. Quando se espalham, a frase diz quantos concordam.</p>
+        <p>O erro cresce a cada dia para trás. Comparado com um cálculo independente, mais fino, o caminho daqui se afasta 19 km em 3 dias e 56 km em 5 dias, na metade dos casos. O próprio vento da NOAA também erra, e isso não entra nessa conta.</p>
+      </div>
+      <div>
+        <p>A altura do rio e das montanhas está exagerada para dar para ver. As cores do rio são escolha nossa. Nem toda chuva do Brasil vem da floresta: há dias em que ela vem direto do mar, e o site mostra isso também.</p>
+        <p id="frescor"></p>
+      </div>
+    </div>
+    <h2>De onde vêm os dados</h2>
+    <ul class="fontes">
+      <li>Vento, umidade e chuva em blocos de 6 horas: <a href="https://registry.opendata.aws/noaa-gfs-bdp-pds/">GFS, da NOAA</a></li>
+      <li>Próxima chuva: <a href="https://open-meteo.com/">Open-Meteo</a></li>
+      <li>Cor do chão: <a href="https://esa-worldcover.org/">ESA WorldCover, imagens Sentinel-2</a> (CC BY 4.0)</li>
+      <li>Relevo: <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a></li>
+      <li>Regiões: <a href="https://www.naturalearthdata.com/">Natural Earth</a> e IBGE. Cidades: IBGE e <a href="https://www.geonames.org/">GeoNames</a></li>
+      <li>O tamanho do rio: <a href="https://www.nature.com/articles/s41612-023-00501-4">estudo sobre os rios voadores</a> e <a href="https://www.nationalgeographicbrasil.com/ciencia/2021/03/posso-explicar-rios-voadores-da-amazonia-brasil-deserto">National Geographic Brasil</a></li>
+    </ul>
+    <p class="nota"><button type="button" class="link" id="parado">Ver a história em imagens paradas</button></p>
+  </div>
+</footer>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
