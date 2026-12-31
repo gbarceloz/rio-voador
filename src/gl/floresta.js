@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { U, RUIDO, OLHAR, telaCheia, olharDe, atualizarOlhar, momentos, degrau } from './comum.js';
 import { tufos, gotinhas } from './vapor.js';
+import { placa } from './palavras.js';
 
 const AR = /* glsl */`vec3 ceuMata(vec3 d,vec3 s){ float h=d.y, c=max(0.,dot(d,s)); vec3 a=mix(vec3(.150,.122,.040),vec3(.026,.068,.040),smoothstep(-.05,.20,h)); a=mix(a,vec3(.008,.036,.030),smoothstep(.12,.7,h)); a*=mix(.30,1.,smoothstep(-.8,.8,dot(normalize(d.xz+1e-4),normalize(s.xz)))); return a+vec3(1.05,.56,.15)*(pow(c,8.)*.26+pow(c,60.)*.9); }
   // névoa mais grossa perto do chão da copa, dourada contra o Sol
@@ -15,7 +16,7 @@ export class Floresta {
     const sol = this.sol = new THREE.Vector3(0.34, 0.33, -0.88).normalize(); this.uSol = { value: sol }; this.uDens = { value: 0.012 };
     this.uFundo = { ...U, ...olharDe(), uSol: this.uSol };
     this.cena.add(telaCheia(/* glsl */`${RUIDO}${OLHAR}${AR} uniform vec3 uSol; void main(){ vec3 d=olhar(); vec3 c=ceuMata(d,uSol); if(d.y>.01){ vec2 p=d.xz/(d.y+.12); float n=texture(uRuido,vec3(p*.10+uTempo*.002,.2)).r*1.3; c=mix(c,vec3(.15,.13,.060)+vec3(1.,.48,.12)*pow(max(0.,dot(d,uSol)),4.),smoothstep(.45,1.05,n)*smoothstep(.01,.2,d.y)*.7); } gl_FragColor=vec4(c,1.); }`, this.uFundo, { fundo: true }));
-    this.pronta = this.montar();
+    this.palavra = placa('mata', 46, { cor: [0.95, 0.85, 0.40] }); this.cena.add(this.palavra); this.pronta = this.montar();
   }
   material({ cartao = false, brilho = 0, copa = false } = {}) {
     return new THREE.ShaderMaterial({ side: THREE.DoubleSide, vertexColors: true, uniforms: { ...U, uSol: this.uSol, uDens: this.uDens, uDentro: this.uDentro ??= { value: 0 }, uTrans: { value: brilho } }, alphaToCoverage: cartao, defines: { ...(cartao && { CARTAO: 1 }), ...(copa && { COPA: 1 }) },
@@ -82,6 +83,7 @@ export class Floresta {
   tomada(id, p, o, t) {
     const c = this.camera, m = momentos(CAMINHO, p), emBaixo = degrau(0.26, 0.45, p) * (1 - degrau(0.78, 0.95, p));
     c.position.set(m.x + Math.sin(t * 0.3) * 0.05, m.y, m.z); c.rotation.set(m.i + o.mouse.y * 0.04, m.g - o.mouse.x * 0.08, 0, 'YXZ'); c.fov = c.aspect < 0.8 ? 72 : 56; c.updateProjectionMatrix();
+    const larga = c.aspect < 0.8 ? 0.5 : 1; this.palavra.scale.setScalar(larga); this.palavra.position.set(-18 * larga, 42 + 7 * degrau(0, 0.16, p) - (1 - larga) * 6, -52); this.palavra.visible = p < 0.34 || p > 0.86;
     this.uDens.value = 0.0058 + 0.0075 * emBaixo + 0.004 * degrau(0.9, 1, p);
     if (this.gotas) {
       const g = this.gotas.material.uniforms, s = degrau(0.42, 0.62, p); g.uAlfa.value = s * 0.9; g.uQuanto.value = 0.15 + 0.85 * degrau(0.45, 0.75, p); g.uVel.value.set(0, 2.2 + 5 * degrau(0.55, 0.85, p), 0); g.uCentro.value.copy(c.position).setZ(c.position.z - 9);

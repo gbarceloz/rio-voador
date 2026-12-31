@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { U, RUIDO, OLHAR, telaCheia, olharDe, atualizarOlhar, momentos, degrau } from './comum.js';
 import { tufos, gotinhas } from './vapor.js';
+import { placa } from './palavras.js';
 
 const CEU = /* glsl */`vec3 ceuMar(vec3 d,vec3 s){ float h=max(d.y,0.), c=max(0.,dot(d,s)); vec3 a=mix(vec3(.50,.27,.068),vec3(.060,.125,.075),smoothstep(0.,.17,h)); a=mix(a,vec3(.005,.030,.028),smoothstep(.08,.55,h)); a*=mix(.40,1.,smoothstep(-.6,.9,dot(normalize(d.xz+1e-4),normalize(s.xz)))); return a+vec3(1.1,.52,.12)*(pow(c,10.)*.26+pow(c,120.)*.9); }`;
 const ONDAS = [[0.10, 1, 62, 0.52], [-0.35, 1, 37, 0.34], [0.5, 1, 23, 0.21], [-0.7, 1, 13.5, 0.12], [0.95, 1, 8.2, 0.075], [0.2, 1, 5.1, 0.045]];
@@ -35,11 +36,13 @@ export class Oceano {
     this.mar.frustumCulled = false; this.cena.add(this.mar);
     this.nevoa = tufos(leve ? 170 : 420, { area: [150, 1.5, 190], sobe: 24, tamanho: [3, 9], estica: 1.25, base: -0.5 }); this.gotas = gotinhas(leve ? 1800 : 5200, { area: [80, 1, 80], sobe: 26, largura: 0.012, comprimento: 0.09, base: -0.3 });
     this.gotas.material.uniforms.uSol.value = sol; this.nevoa.material.uniforms.uCor.value.set(0.62, 0.37, 0.12); this.gotas.material.uniforms.uCor.value.set(1.8, 1.25, 0.6);
-    this.cena.add(this.nevoa, this.gotas);
+    this.palavra = placa('mar', 30, { cor: [1.0, 0.8, 0.45] }); this.cena.add(this.palavra, this.nevoa, this.gotas);
   }
   tomada(id, p, o, t) {
     const c = this.camera, m = momentos([[0, { y: 2.6, z: 0, i: 0.05 }], [0.45, { y: 5.5, z: -26, i: 0.03 }], [1, { y: 17, z: -70, i: 0.12 }]], p), s = degrau(0.02, 0.5, p), v = degrau(0.45, 1, p);
     c.position.set(Math.sin(t * 0.21) * 0.25, m.y + Math.sin(t * 0.5) * 0.18, m.z); c.rotation.set(m.i + o.mouse.y * 0.02, -0.1 - o.mouse.x * 0.04 + p * 0.12, Math.sin(t * 0.33) * 0.006, 'YXZ'); c.fov = c.aspect < 0.8 ? 66 : 52; c.updateProjectionMatrix();
+    // a palavra nasce de dentro d'água e volta a afundar
+    const larga = c.aspect < 0.8 ? 0.42 : 1; this.palavra.scale.setScalar(larga); this.palavra.position.set(-13 * larga + (c.aspect < 0.8 ? 4 : 0), (-19 + 33 * degrau(0.0, 0.30, p) - 34 * degrau(0.52, 0.86, p)) * larga + Math.sin(t * 0.8) * 0.7, m.z - 74); this.palavra.rotation.set(0, 0.10, Math.sin(t * 0.6) * 0.014);
     this.mar.material.uniforms.uCentro.value.set(c.position.x, c.position.z);
     for (const x of [this.nevoa, this.gotas]) { const u = x.material.uniforms; u.uCentro.value.copy(c.position).setZ(c.position.z - (x === this.nevoa ? 78 : 30)); u.uVel.value.set(0.4 + v * 0.8, 1.1 + s * 1.2, 1.2 + v * 2.2); }
     this.nevoa.material.uniforms.uAlfa.value = 0.05 + 0.34 * s; this.gotas.material.uniforms.uAlfa.value = s * 0.9;

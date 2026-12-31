@@ -1,13 +1,16 @@
 import './style.css';
 import { carregarCidades, buscarLocal, buscarNaRede, juntar, regiao, maisProxima, peloFuso, cabe } from './cidades.js';
-import { Roteiro, emPalavras, parado as semMovimento } from './roteiro.js';
+import { Roteiro, animar, parado as semMovimento } from './roteiro.js';
 import { buscarPrevisao, doModelo, proximaChuva, porDia, calendario } from './chuva.js';
 import * as H from './historia.js';
 import { Som } from './som.js';
+import { CAP } from './gl/capitulos.js';
+import { abrirNucleo } from './nucleo.js';
+import { girar, botoes, galeria, chuvaDeBarras, dica } from './enfeites.js';
 
 const $ = (id) => document.getElementById(id), HORA = 3_600_000, DIA = 24 * HORA, raiz = document.documentElement;
 const no = (tag, at = {}, ...filhos) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(at)) k.startsWith('on') ? e.addEventListener(k.slice(2), v) : v !== false && v != null && e.setAttribute(k, v === true ? '' : v); e.append(...filhos.filter((f) => f != null)); return e; };
-const escrever = (id, t) => { const e = $(id); if (e.dataset.t === t) return; e.dataset.t = t; e.textContent = t; if (e.matches('.fala, h1')) emPalavras(e); };
+const escrever = (id, t) => { const e = $(id); if (e.dataset.t === t) return; e.dataset.t = t; e.textContent = t; if (e.matches('.fala, h1')) animar(e); };
 const embutida = window.self !== window.top; // dentro de outra página, baixar arquivo e localização são bloqueados
 const leve = matchMedia('(pointer: coarse)').matches || innerWidth < 760;
 
@@ -48,7 +51,7 @@ function contarOAr() {
   const r = ar.resumo, a = H.abertura(r, cidade.nome); escrever('titulo', a.titulo); $('prova').textContent = a.prova; document.title = `${a.titulo} | Rio Voador`;
   escrever('chegou', H.chegou(r, cidade.nome)); escrever('pergunta', `Quando chove em ${cidade.nome}?`);
   const de = r.horasDoMeio < 119 ? `em ${H.tempo(r.horasDoMeio)}, até sair do mapa` : 'nos últimos 5 dias'; $('distancia').textContent = `O ar que está agora em ${cidade.nome} andou uns ${H.num(Math.round(r.km / 50) * 50)} km ${de}. O mapa mostra os ${r.total} caminhos calculados.`;
-  $('dias').replaceChildren(...r.dias.map((d) => no('li', {}, no('b', {}, `Há ${H.tempo(d.d * 24)}`), no('strong', {}, H.diaDoCaminho(d)), d.fora ? null : no('small', {}, `${d.lugar && d.natureza ? `${d.natureza}, a` : 'A'} ${H.alturaEmTexto(d.altura)} de altura. ${concordam(d.n, r.total)}`))));
+  $('dias').replaceChildren(...r.dias.map((d) => no('li', { onpointerenter: () => { teto = d.d * 24; if (palco) palco.mapa.revela = Math.min(palco.mapa.revela, Math.max(0, teto - 30)); }, onpointerleave: () => { teto = 130; } }, no('b', {}, `Há ${H.tempo(d.d * 24)}`), no('strong', {}, H.diaDoCaminho(d)), d.fora ? null : no('small', {}, `${d.lugar && d.natureza ? `${d.natureza}, a` : 'A'} ${H.alturaEmTexto(d.altura)} de altura. ${concordam(d.n, r.total)}`))));
   const partes = [...r.vapor.partes.map((p) => [p.nome, p.parte]), ...(r.vapor.antes > 0.03 ? [['Já vinha no ar antes disso', r.vapor.antes, true]] : [])];
   $('origem').replaceChildren(...(partes.length ? partes : [['Quase nada: o ar chegou seco', 0]]).map(([n, v, antes]) => no('li', { class: antes ? 'antes' : null }, no('span', {}, n), no('span', {}, `${Math.round(v * 100)}%`), no('i', { style: `--v:${v.toFixed(3)}`, 'aria-hidden': 'true' }))));
 }
@@ -72,7 +75,7 @@ function contagem() {
   if (chuva?.estado !== 'marcada') return; const f = Math.max(0, chuva.ini - Date.now()); if (!f) { contarAChuva(); return; }
   const s = Math.floor(f / 1000), v = [[Math.floor(s / 86400), 'dia', 'dias'], [Math.floor(s / 3600) % 24, 'hora', 'horas'], [Math.floor(s / 60) % 60, 'minuto', 'minutos'], [s % 60, 'segundo', 'segundos']].slice(s < 86400 ? 1 : 0), c = $('conta');
   if (c.children.length !== v.length) c.replaceChildren(...v.map(() => no('div', { 'aria-hidden': 'true' }, no('b'), no('small'))));
-  v.forEach(([n, um, mais], i) => { const [b, m] = c.children[i].children; if (b.textContent !== String(n)) b.textContent = n; const t = n === 1 ? um : mais; if (m.textContent !== t) m.textContent = t; });
+  v.forEach(([n, um, mais], i) => { const [b, m] = c.children[i].children; girar(b, String(n), parado); const t = n === 1 ? um : mais; if (m.textContent !== t) m.textContent = t; });
   const r = `Faltam ${v.slice(0, -1).filter(([n]) => n).map(([n, u, p]) => `${n} ${n === 1 ? u : p}`).join(' e ') || 'segundos'}`; if (c.getAttribute('aria-label') !== r) c.setAttribute('aria-label', r);
 }
 setInterval(contagem, 1000);
@@ -110,6 +113,7 @@ const IMAGENS = { abertura: ['ceu', 'ceu2'], oceano: ['oceano', 'oceano2', 'ocea
 function modoParado() {
   parado = true; raiz.classList.add('parada', 'aberta'); $('som').hidden = true; $('parado').textContent = semMovimento ? 'Ver a história em movimento' : 'Seu aparelho não abriu o 3D, por isso as imagens são paradas'; if (!new URLSearchParams(location.search).has('parado')) $('parado').hidden = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const v = new IntersectionObserver((l, o) => { for (const e of l) if (e.isIntersecting) { e.target.style.setProperty('--imagem', `url("${url(`./imagens/${e.target.dataset.img}.webp`)}")`); o.unobserve(e.target); } }, { rootMargin: '100% 0px' });
+  for (const id of Object.keys(IMAGENS)) for (const k of ['tinta', 'papel', 'luz']) $(id).style.setProperty(`--${k}`, CAP[id][k]);
   for (const [id, l] of Object.entries(IMAGENS)) $(id).querySelectorAll('.passo').forEach((p, i) => { p.dataset.img = l[i]; v.observe(p); }); addEventListener('resize', desenharParado);
 }
 async function desenharParado() { if (!parado || !ar) return; const { mapaParado } = await import('./mapa2d.js'); mapaParado($('mapa-parado'), { cidade, pontos: ar.pontos, vivas: ar.vivas, meio: ar.resumo.meio }); }
@@ -120,25 +124,28 @@ function rotular(on) {
   rot.style.opacity = on ? 1 : 0; if (!on || !ar) return; const l = innerWidth, a = innerHeight, postos = [];
   for (const { h, s } of etiquetas) { const p = palco.mapa.naTela(h), t = h ? H.tempo(h) : cidade.nome; if (s.textContent !== t) s.textContent = t; let ver = p && !p.some && palco.mapa.revela > h && p.x < 0.94; if (ver && h && postos.some(([x, y]) => Math.abs(x - p.x) * l < 70 && Math.abs(y - p.y) * a < 20)) ver = false; if (ver) { postos.push([p.x, p.y]); s.style.transform = `translate(${(p.x * l).toFixed(1)}px,${(p.y * a).toFixed(1)}px) translateY(-.75em)`; } s.style.opacity = ver ? 1 : 0; }
 }
-let antes = 0, capitulo = -1;
+let antes = 0, capitulo = -1, teto = 130, tema = '', alturaDita = '';
+const metros = (m) => (m < 995 ? Math.round(m / 5) * 5 : Math.round(m / 50) * 50);
+function vestir(id) { if (id === tema) return; tema = id; const c = CAP[id]; raiz.dataset.capitulo = id; for (const k of ['tinta', 'papel', 'luz']) raiz.style.setProperty(`--${k}`, c[k]); document.querySelector('meta[name=theme-color]').content = c.tinta; }
 function quadro(t) {
   requestAnimationFrame(quadro); const ms = t - antes, dt = Math.min(0.05, ms / 1000); antes = t; if (document.hidden || !palco) return;
   const o = roteiro.avancar(dt); if (roteiro.atual !== capitulo) { marcas[capitulo]?.removeAttribute('aria-current'); capitulo = roteiro.atual; marcas[capitulo]?.setAttribute('aria-current', 'true'); }
   const c = roteiro.cena('resposta'), passou = scrollY > c.topo + c.alt; som.seguir(o.para && o.k > 0.5 ? o.para : o.de, o.para && o.k > 0.5 ? o.pPara : o.pDe, roteiro.vel); if (passou) return; // o rodapé cobre tudo: não gasta bateria
-  const noMapa = o.de === 'resposta' || (o.para === 'resposta' && o.k > 0.6); if (noMapa && ar) palco.mapa.revela = Math.min(130, palco.mapa.revela + dt * 38); else if (o.de !== 'resposta' && o.para !== 'resposta') palco.mapa.revela = 0;
-  palco.quadro(dt, o); rotular(noMapa && o.de === 'resposta'); palco.vigiar(ms);
+  const noMapa = o.de === 'resposta' || (o.para === 'resposta' && o.k > 0.6); if (noMapa && ar) palco.mapa.revela = Math.min(teto, palco.mapa.revela + dt * 38); else if (o.de !== 'resposta' && o.para !== 'resposta') palco.mapa.revela = 0;
+  palco.calma.alvo = roteiro.calma(); palco.quadro(dt, o, roteiro.vel); vestir(palco.capitulo); const m = H.num(metros(palco.altitude)); if (m !== alturaDita) { alturaDita = m; $('altura').textContent = `${m} m`; } $('regua').style.setProperty('--p', roteiro.total.toFixed(4)); rotular(noMapa && o.de === 'resposta'); palco.vigiar(ms);
 }
 
 // ---------- começo
-const carga = (v) => { $('carga').style.transform = `scaleX(${v})`; };
+const nucleo = url('./nucleo/nucleo.wasm');
+const carga = (v) => { $('entrada').style.setProperty('--carga', v); $('carga').textContent = `${Math.round(v * 100)}%`; };
 async function iniciar() {
   const remoto = import.meta.env.VITE_DADOS_URL, ventos = [...(remoto ? [remoto] : []), url('./data/ventos.bin')];
   const lista = carregarCidades().catch(() => []), contas = pedir('dados', { ventos, regioes: url('./data/regioes.bin'), linhas: leve ? 1200 : 2600 });
   contas.catch(() => {});
   if (parado) modoParado(); else {
-    try { const { Palco } = await import('./palco.js'); palco = new Palco($('tela'), { leve }); palco.trovao = (s) => som.trovao(s); $('tela').addEventListener('webglcontextlost', (e) => { e.preventDefault(); palco = null; modoParado(); desenharParado(); }); } catch (e) { console.warn('sem 3D:', e.message); palco = null; modoParado(); }
+    try { const { Palco } = await import('./palco.js'); await abrirNucleo(nucleo); palco = new Palco($('tela'), { leve }); palco.abre = 0; palco.trovao = (s) => som.trovao(s); palco.aoBater = () => som.pingo(); $('tela').addEventListener('webglcontextlost', (e) => { e.preventDefault(); palco = null; modoParado(); desenharParado(); }); } catch (e) { console.warn('sem 3D:', e.message); palco = null; modoParado(); }
   }
-  carga(0.2); const ruido = palco && pedir('ruido', { lado: 64 });
+  carga(0.2); const ruido = palco && pedir('ruido', { url: nucleo });
   await lista;
   try { dados = await contas; } catch (e) { $('prova').textContent = 'Os ventos não carregaram. Confira a conexão e recarregue a página.'; console.warn(e.message); if (palco) { palco = null; modoParado(); } raiz.classList.add('aberta'); return; }
   carga(0.45); contarORio();
@@ -150,9 +157,13 @@ async function iniciar() {
   roteiro.medir(); carga(1); raiz.classList.add('aberta'); if (palco) requestAnimationFrame((t) => { antes = t; quadro(t); });
 }
 function contarORio() {
-  const v = H.rio(dados.vazao.media, dados.vazao.agora); escrever('vazao', `Nos últimos 5 dias ele levou ${v.valor} mil toneladas de água por segundo para o sul: ${v.cmp}. ${v.hoje}`);
+  const v = H.rio(dados.vazao.media, dados.vazao.agora); palco?.moldar(`${v.valor} mil`); addEventListener('resize', () => { clearTimeout(contarORio.t); contarORio.t = setTimeout(() => palco?.moldar(`${v.valor} mil`), 400); }); escrever('vazao', `Nos últimos 5 dias ele levou ${v.valor} mil toneladas de água por segundo para o sul: ${v.cmp}. ${v.hoje}`);
   escrever('vento', `O vento empurra esse vapor para dentro do Brasil. Hoje ele sopra a ${H.num(dados.alisio * 3.6)} km/h na costa do Norte.`);
   const h = Math.round(dados.atraso / HORA), rodada = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }).format(dados.ciclo); $('frescor').textContent = h > 6 ? `Atenção: os ventos carregados são de ${rodada} e estão atrasados. O caminho mostrado termina há ${H.tempo(h)}.` : `Os ventos desta página são da rodada de ${rodada} do modelo.`;
 }
+botoes(); chuvaDeBarras($('dez'), parado); dica($('dica'), parado, embutida);
+const OUTRAS = ['Manaus', 'Belém', 'Recife', 'Brasília', 'Cuiabá', 'Rio de Janeiro', 'São Paulo', 'Porto Alegre'];
+$('outras').append(...OUTRAS.map((n) => no('button', { type: 'button', onclick: async () => { const c = buscarLocal(n)[0]; if (!c) return; irPara('abertura'); if (palco) palco.abre = 0; await escolher(c); } }, n)));
+galeria($('volta'), parado);
 iniciar();
 window.rioVoador = { get palco() { return palco; }, get ar() { return ar; }, get dados() { return dados; }, roteiro };

@@ -12,7 +12,7 @@
 </head>
 <body>
 <a class="pular" href="#resposta">Ir direto para a próxima chuva</a>
-<div id="entrada" aria-hidden="true"><p>Rio Voador</p><span><i id="carga"></i></span></div>
+<div id="entrada" aria-hidden="true"><p><span>Rio Voador</span><span class="cheia">Rio Voador</span></p><small id="carga">0%</small></div>
 <canvas id="tela" aria-hidden="true"></canvas>
 <div id="fundo-parado" aria-hidden="true"></div>
 
@@ -21,14 +21,18 @@
   <button type="button" id="trocar">Trocar cidade</button>
   <button type="button" id="som" aria-pressed="false">Ligar o som</button>
 </header>
-<nav id="regua" aria-label="Partes da história"></nav>
+<aside id="altimetro">
+  <p aria-hidden="true"><b id="altura"></b><span>altura da gota</span></p>
+  <nav id="regua" aria-label="Partes da história"></nav>
+</aside>
+<p id="dica" aria-hidden="true" hidden></p>
 
 <div id="veu" aria-hidden="true"></div>
 <main>
-<section data-cena="abertura" id="abertura" aria-labelledby="titulo" style="--telas:1.9">
+<section data-cena="abertura" id="abertura" aria-labelledby="titulo" style="--telas:2.5">
   <div class="tela">
-    <div class="texto passo abre" data-de="0" data-ate=".55">
-      <h1 id="titulo">Existe um rio passando por cima da sua cabeça</h1>
+    <div class="texto passo abre" data-de="0" data-ate=".40">
+      <h1 id="titulo" data-anima="sopro">Existe um rio passando por cima da sua cabeça</h1>
       <p id="prova" class="apoio" aria-live="polite">Refazendo o caminho do ar com os ventos dos últimos 5 dias…</p>
       <form id="busca" autocomplete="off" role="search">
         <label for="cidade">Sua cidade</label>
@@ -40,48 +44,48 @@
         <p class="nota"><span id="aviso" role="status"></span> <button type="button" class="link" id="local">Usar minha localização</button></p>
       </form>
     </div>
-    <div class="texto passo alto" data-de=".68" data-ate="2"><p class="fala">Existe um rio passando por cima da sua cabeça. Role a página para subir até ele.</p></div>
+    <div class="texto passo baixo" data-de=".60" data-ate="2"><p class="fala">Existe um rio passando por cima da sua cabeça. Role a página para subir até ele.</p></div>
   </div>
 </section>
 
-<section data-cena="oceano" id="oceano" aria-labelledby="t-oceano" style="--telas:3.2">
+<section data-cena="oceano" id="oceano" aria-labelledby="t-oceano" style="--telas:3">
   <div class="tela">
-    <div class="texto passo baixo" data-de="0" data-ate=".34"><h2 id="t-oceano" class="largo">Tudo começa no Atlântico</h2></div>
-    <div class="texto passo alto" data-de=".42" data-ate=".66"><p class="fala">O Sol esquenta o mar e uma parte da água sobe. Vira vapor, e ninguém vê.</p></div>
-    <div class="texto passo alto" data-de=".74" data-ate="2"><p class="fala" id="vento">O vento empurra esse vapor para dentro do Brasil.</p></div>
+    <div class="texto passo baixo" data-de="0" data-ate=".36"><h2 id="t-oceano" class="largo" data-anima="mare">Tudo começa no Atlântico</h2></div>
+    <div class="texto passo baixo" data-de=".44" data-ate=".66"><p class="fala">O Sol esquenta o mar e uma parte da água sobe. Vira vapor, e ninguém vê.</p></div>
+    <div class="texto passo baixo" data-de=".73" data-ate="2"><p class="fala" id="vento">O vento empurra esse vapor para dentro do Brasil.</p></div>
   </div>
 </section>
 
-<section data-cena="floresta" id="floresta" aria-labelledby="t-floresta" style="--telas:4.4">
+<section data-cena="floresta" id="floresta" aria-labelledby="t-floresta" style="--telas:4">
   <div class="tela">
-    <div class="texto passo baixo" data-de="0" data-ate=".22"><h2 id="t-floresta">Na floresta, ele cai como chuva</h2></div>
-    <div class="texto passo esq" data-de=".44" data-ate=".60"><p class="fala">As árvores bebem essa água pela raiz e devolvem pelas folhas. Uma árvore grande solta centenas de litros por dia.</p></div>
-    <div class="texto passo baixo" data-de=".66" data-ate=".82"><p class="fala grande">É como se chovesse ao contrário.</p></div>
+    <div class="texto passo baixo" data-de="0" data-ate=".26"><h2 id="t-floresta" data-anima="broto">Na floresta, ele cai como chuva</h2></div>
+    <div class="texto passo esq" data-de=".44" data-ate=".61"><p class="fala">As árvores bebem essa água pela raiz e devolvem pelas folhas. Uma árvore grande solta centenas de litros por dia.</p></div>
+    <div class="texto passo baixo" data-de=".67" data-ate=".83"><p class="fala grande">É como se chovesse ao contrário.</p></div>
     <div class="texto passo baixo" data-de=".88" data-ate="2"><p class="fala">E a mesma água volta para o céu, pronta para seguir viagem.</p></div>
   </div>
 </section>
 
-<section data-cena="rio" id="rio" aria-labelledby="t-rio" style="--telas:3.6">
+<section data-cena="rio" id="rio" aria-labelledby="t-rio" style="--telas:3.4">
   <div class="tela">
-    <div class="texto passo alto" data-de="0" data-ate=".20"><p class="fala">Lá em cima, a névoa de milhões de árvores se junta.</p></div>
-    <div class="texto passo alto" data-de=".30" data-ate=".60"><h2 id="t-rio" class="largo">E vira um rio</h2><p class="apoio">Cada fio que você vê é o vento de verdade das últimas 48 horas, na altura e no lugar em que ele passou.</p></div>
+    <div class="texto passo baixo" data-de="0" data-ate=".20"><p class="fala">Lá em cima, a névoa de milhões de árvores se junta.</p></div>
+    <div class="texto passo baixo" data-de=".27" data-ate=".60"><h2 id="t-rio" class="largo" data-anima="correnteza">E vira um rio</h2><p class="apoio">Cada fio que você vê é o vento de verdade das últimas 48 horas, na altura e no lugar em que ele passou.</p></div>
     <div class="texto passo baixo" data-de=".68" data-ate="2"><p class="fala" id="vazao">Ele leva tanta água quanto os maiores rios do mundo.</p></div>
   </div>
 </section>
 
-<section data-cena="andes" id="andes" aria-labelledby="t-andes" style="--telas:3.8">
+<section data-cena="andes" id="andes" aria-labelledby="t-andes" style="--telas:3.3">
   <div class="tela">
-    <div class="texto passo alto" data-de="0" data-ate=".28"><h2 id="t-andes" class="fino">Até bater numa parede de 6 mil metros</h2></div>
-    <div class="texto passo esq" data-de=".36" data-ate=".60"><p class="fala">Os Andes não deixam o vapor passar. Sem ter para onde ir, o rio dobra para o sul.</p></div>
-    <div class="texto passo alto" data-de=".70" data-ate="2"><p class="fala" id="chegou">Ele desce pela Bolívia e pelo Paraguai e se espalha pelo centro-sul do Brasil.</p></div>
+    <div class="texto passo baixo" data-de="0" data-ate=".32"><h2 id="t-andes" class="fino" data-anima="serra">Até bater numa parede de 6 mil metros</h2></div>
+    <div class="texto passo esq" data-de=".40" data-ate=".63"><p class="fala">Os Andes não deixam o vapor passar. Sem ter para onde ir, o rio dobra para o sul.</p></div>
+    <div class="texto passo baixo" data-de=".70" data-ate="2"><p class="fala" id="chegou">Ele desce pela Bolívia e pelo Paraguai e se espalha pelo centro-sul do Brasil.</p></div>
   </div>
 </section>
 
-<section data-cena="tempestade" id="tempestade" aria-labelledby="t-tempestade" style="--telas:3.8">
+<section data-cena="tempestade" id="tempestade" aria-labelledby="t-tempestade" style="--telas:5">
   <div class="tela">
-    <div class="texto passo alto" data-de="0" data-ate=".34"><h2 id="t-tempestade">Quando encontra ar frio, a nuvem fecha</h2></div>
-    <div class="texto passo baixo" data-de=".47" data-ate=".60"><p class="fala">E cai a primeira gota.</p></div>
-    <div class="texto passo meio" data-de=".74" data-ate="2"><p class="fala grande" id="pergunta">Quando chove na sua cidade?</p></div>
+    <div class="texto passo baixo" data-de="0" data-ate=".33"><h2 id="t-tempestade" data-anima="pingo">Quando encontra ar frio, a nuvem fecha</h2></div>
+    <div class="texto passo baixo" data-de=".52" data-ate=".64"><p class="fala">E cai a primeira gota.</p></div>
+    <div class="texto passo meio" data-de=".76" data-ate="2"><p class="fala grande" id="pergunta">Quando chove na sua cidade?</p></div>
   </div>
 </section>
 
@@ -115,6 +119,20 @@
       <p class="apoio" id="dez-resumo"></p>
       <ol id="dez" class="colunas"></ol>
     </article>
+  </div>
+</section>
+<section id="volta" aria-labelledby="t-volta">
+  <div class="palco-volta">
+    <h2 id="t-volta">A mesma água, cinco nomes</h2>
+    <div class="trilho" id="trilho">
+      <svg class="fio" id="fio" viewBox="0 0 3000 600" preserveAspectRatio="none" aria-hidden="true"><path d="M0 420C220 420 240 160 480 170S760 520 1010 470 1290 120 1560 150 1850 500 2100 440 2420 140 2640 190 2860 420 3000 420" pathLength="1"/></svg>
+      <figure class="carta" data-foto="onda"><div class="foto" role="img" aria-label="Uma onda do Atlântico ao nascer do Sol"></div><figcaption><b>Onda</b> O Sol esquenta o Atlântico e a água começa a subir.</figcaption></figure>
+      <figure class="carta" data-foto="vapor"><div class="foto" role="img" aria-label="Névoa subindo entre as árvores da Amazônia"></div><figcaption><b>Vapor</b> A floresta bebe a chuva e devolve ao céu.</figcaption></figure>
+      <figure class="carta" data-foto="rio"><div class="foto" role="img" aria-label="O rio voador correndo sobre a floresta, até os Andes"></div><figcaption><b>Rio</b> O vento junta tudo e leva para o sul.</figcaption></figure>
+      <figure class="carta" data-foto="nuvem"><div class="foto" role="img" aria-label="Nuvem de tempestade sobre a cidade"></div><figcaption><b>Nuvem</b> O ar frio aperta o vapor até ele virar gota.</figcaption></figure>
+      <figure class="carta" data-foto="chuva"><div class="foto" role="img" aria-label="Uma gota abre uma coroa ao bater na água"></div><figcaption><b>Chuva</b> Ela cai, corre para o mar, e começa de novo.</figcaption></figure>
+      <div class="outra"><h2>De quem mais é essa água?</h2><p>Escolha outra cidade e suba de novo.</p><div id="outras" class="cidades"></div></div>
+    </div>
   </div>
 </section>
 </main>

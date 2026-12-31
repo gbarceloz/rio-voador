@@ -11,14 +11,21 @@ export function emPalavras(el) {
   el.replaceChildren(...palavras.flatMap((p, i) => { const s = document.createElement('span'); s.className = 'pl'; s.style.setProperty('--i', i); s.textContent = p; return i ? [' ', s] : [s]; }));
   el.style.setProperty('--n', palavras.length);
 }
+/** Parte um título em letras. O leitor de tela continua lendo a frase inteira. */
+export function emLetras(el) {
+  const frase = el.textContent.trim(), palavras = frase.split(/[ \n]+/); let i = 0;
+  el.setAttribute('aria-label', frase); el.replaceChildren(...palavras.flatMap((p, k) => { const w = document.createElement('span'); w.className = 'pal'; w.setAttribute('aria-hidden', 'true'); w.append(...[...p].map((c) => { const s = document.createElement('span'); s.className = 'lt'; s.style.setProperty('--i', i); s.style.setProperty('--r', ((Math.sin(i * 12.9898) * 43758.5453) % 1).toFixed(2)); i++; s.textContent = c; return s; })); return k ? [' ', w] : [w]; }));
+  el.style.setProperty('--n', i);
+}
+export const animar = (el) => (el.dataset.anima ? emLetras : emPalavras)(el);
 export class Roteiro {
   constructor() {
-    document.querySelectorAll('.texto h1, .texto h2, .texto .fala').forEach(emPalavras);
+    document.querySelectorAll('.texto h1, .texto h2, .texto .fala').forEach(animar);
     this.cenas = [...document.querySelectorAll('[data-cena]')].map((el) => ({
       el, id: el.dataset.cena, p: 0, entra: 0,
       passos: [...el.querySelectorAll('.passo')].map((e) => ({ e, de: +e.dataset.de, ate: +e.dataset.ate, k: -1, s: -1 })),
     }));
-    this.y = scrollY; this.vel = 0; this.onde = { de: 'abertura', para: null, k: 0, pDe: 0, pPara: 0 };
+    this.y = scrollY; this.vel = 0; this.ultima = { x: 0.3, y: 0.3, rx: 0.4, ry: 0.3 }; this.onde = { de: 'abertura', para: null, k: 0, pDe: 0, pPara: 0 };
     this.medir();
     new ResizeObserver(() => this.medir()).observe(document.body);
     addEventListener('resize', () => this.medir());
@@ -49,11 +56,19 @@ export class Roteiro {
       if (c.perto || c.antesPerto) for (const p of c.passos) this.passo(c, p);
       c.antesPerto = c.perto;
     });
+    const fim = this.cenas.at(-1); this.total = limitar(this.y / Math.max(1, fim.topo));
     const c = this.cenas[atual], o = this.onde;
     if (c.entra >= 1 || !atual) Object.assign(o, { de: c.id, para: null, k: 0, pDe: c.p, pPara: 0 });
     else { const a = this.cenas[atual - 1]; Object.assign(o, { de: a.id, para: c.id, k: suave(c.entra), pDe: a.p, pPara: c.p }); }
     this.atual = atual;
     return o;
+  }
+
+  /** O texto que está na tela agora, em frações da janela: a gravura clareia o traço atrás dele. */
+  calma() {
+    let m = null, f = 0; for (const c of this.cenas) if (c.perto) for (const p of c.passos) { const v = p.on ? Math.min(1, p.k * 1.6) * (1 - p.s) : 0; if (v > f) { f = v; m = p; } }
+    if (!m) return { ...this.ultima, f: 0 }; const b = m.e.getBoundingClientRect(), l = innerWidth, a = innerHeight; if (b.bottom < 0 || b.top > a) return { ...this.ultima, f: 0 };
+    return (this.ultima = { x: (b.left + b.width / 2) / l, y: 1 - (b.top + b.height / 2) / a, rx: b.width / 2 / l + 0.035, ry: b.height / 2 / a + 0.05, f: f * 0.96 });
   }
 
   passo(c, p) {

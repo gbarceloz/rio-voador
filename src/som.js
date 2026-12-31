@@ -22,6 +22,9 @@ export class Som {
     const c = this.ctx, t = c.currentTime, n = 1 + ((Math.random() * 3) | 0), b = 1500 + Math.random() * 1700, p = c.createStereoPanner(); p.pan.value = Math.random() * 1.6 - 0.8; p.connect(this.saida);
     for (let i = 0; i < n; i++) { const o = c.createOscillator(), g = c.createGain(), k = t + i * 0.24; o.frequency.setValueAtTime(b * 1.25, k); o.frequency.exponentialRampToValueAtTime(b, k + 0.17); g.gain.setValueAtTime(0, k); g.gain.linearRampToValueAtTime(0.035, k + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, k + 0.2); o.connect(g).connect(p); o.start(k); o.stop(k + 0.25); }
   }
+  pingo() { // a gota bate na água: um tom que sobe depressa
+    if (!this.ligado) return; const c = this.ctx, t = c.currentTime, o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(320, t); o.frequency.exponentialRampToValueAtTime(1250, t + 0.11); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.35, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.32); o.connect(g).connect(this.saida); o.start(t); o.stop(t + 0.35);
+  }
   trovao(sorte) { // quanto mais longe o raio, mais o som demora
     if (!this.ligado) return;
     const c = this.ctx, t = c.currentTime + 0.35 + (sorte % 3) * 0.4, n = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); n.buffer = this.marrom; n.playbackRate.value = 0.7; f.type = 'lowpass'; f.frequency.setValueAtTime(900, t); f.frequency.exponentialRampToValueAtTime(90, t + 3.2);

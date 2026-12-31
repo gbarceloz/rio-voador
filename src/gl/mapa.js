@@ -2,6 +2,7 @@
 // 1 unidade = 100 km. A Terra é redonda aqui também; só a altura é exagerada, para o olho entender.
 import * as THREE from 'three';
 import { U, RUIDO, OLHAR, telaCheia, olharDe, atualizarOlhar, momentos, degrau, limitar, mistura } from './comum.js';
+import { placa } from './palavras.js';
 
 const R = 63.71, RAD = Math.PI / 180, EXAG = 15, MONTE = 9;
 const OESTE = -84, LESTE = -31, NORTE = 13, SUL = -40;
@@ -23,6 +24,7 @@ export class Mapa {
     this.cena.add(telaCheia(`${RUIDO}${OLHAR}${LUZ} void main(){ vec3 d=olhar(); gl_FragColor=vec4(arDoMapa(d),1.); }`, this.uFundo, { fundo: true }));
     const tex = (n, cor) => new Promise((ok, erro) => new THREE.TextureLoader().load(`./texturas/${n}.webp`, (t) => { if (cor) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.flipY = false; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; ok(t); }, undefined, erro));
     this.pronta = Promise.all([tex('solo', true), tex('relevo')]).then(([solo, relevo]) => this.terreno(solo, relevo));
+    this.pRio = placa('rio', 2.5, { cor: [1.0, 0.72, 0.34] }); this.pAndes = placa('andes', 2.7, { cor: [0.95, 0.74, 0.56] }); this.cena.add(this.pRio, this.pAndes);
     this.cidadeAtual = { lon: -46.6, lat: -23.5 }; this.revela = 0;
     // alfinete da cidade
     this.marca = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { ...U, uP: v(new THREE.Vector3()), uA: v(0), uTam: v(0.3), uFrio: this.luz.uFrio }, vertexShader: 'uniform vec3 uP; uniform float uTam; varying vec2 vP; void main(){ vP=position.xy; vec3 n=normalize(uP), x=normalize(cross(vec3(0.,1.,0.),n)), y=cross(n,x); gl_Position=projectionMatrix*viewMatrix*vec4(uP+(x*position.x+y*position.y)*uTam,1.); }',
@@ -103,6 +105,8 @@ export class Mapa {
       const q = this.quadroDosCaminhos ?? { lon: -52, lat: -15, larg: 26, alt: 26 }, abre = 2 * Math.tan((c.fov * RAD) / 2), util = alto ? 0.86 : 0.50; k = { lon: q.lon, lat: q.lat - (alto ? 0 : 1), d: Math.max((q.alt * 1.12) / abre / (alto ? 0.5 : 0.80), (q.larg * 1.12) / abre / c.aspect / util) * 1.11 + 2, az: Math.sin(t * 0.05) * 3, inc: 72, f: 1, x: alto ? 0 : 0.235, y: alto ? 0.235 : 0 };
       frio = 0.85; longe = 90; alfa = 0.16; trilhas = 1; marca = 1;
     }
+    this.pRio.visible = id === 'rio'; this.pAndes.visible = id === 'andes' && p < 0.62; const e = alto ? 0.5 : 1; // de pé no horizonte, viradas para a câmera
+    if (this.pRio.visible) this.erguer(this.pRio, -64.5, -3.4, 0.55 * e + 0.55 * degrau(0.1, 0.4, p) - 2.4 * (1 - degrau(0.04, 0.34, p)) - 2.6 * degrau(0.62, 0.86, p), e); if (this.pAndes.visible) this.erguer(this.pAndes, -75.5, -13.6, 1.15 * e - 2.2 * (1 - degrau(0, 0.18, p)) - 2.4 * degrau(0.40, 0.60, p), e);
     k.az += o.mouse.x * 2.5; k.inc += o.mouse.y * 1.5; if (id !== 'resposta') k.d *= alto ? 1.15 : 1; this.apontar(k); c.updateProjectionMatrix();
     // o Sol entra pelo leste e acende a face da montanha onde o rio bate
     const cima = lugar(k.lon, k.lat).normalize(), leste = new THREE.Vector3(0, 1, 0).cross(cima).normalize(); u.uSol.value.copy(leste).multiplyScalar(0.80).addScaledVector(cima, id === 'resposta' ? 0.62 : 0.40).addScaledVector(new THREE.Vector3(0, 1, 0), 0.22).normalize();
@@ -112,5 +116,6 @@ export class Mapa {
     const m = this.marca.material.uniforms; m.uA.value = marca; m.uTam.value = c.position.distanceTo(m.uP.value) * 0.045;
     o.exposicao = mistura(1.12, 1.2, frio); o.tom.set(1, 1, 1); o.nevoa.set(mistura(0.36, 0.07, frio), mistura(0.32, 0.10, frio), mistura(0.15, 0.15, frio)); o.brilho = 0.42;
   }
+  erguer(m, lon, lat, sobe, escala) { const c = this.camera, cima = lugar(lon, lat).normalize(); lugar(lon, lat, 0, m.position).addScaledVector(cima, sobe); m.up.copy(cima); m.lookAt(c.position); m.scale.setScalar(escala); }
   desenhar(r, destino) { atualizarOlhar(this.uFundo, this.camera); r.setRenderTarget(destino); r.render(this.cena, this.camera); }
 }

@@ -1,12 +1,12 @@
 // Contas pesadas fora da tela: abre o arquivo de ventos, refaz os caminhos e monta o rio.
 import { Ventos, Regioes, descompactar } from './ventos.js';
 import { caminhos, resumir, correntes } from './trajeto.js';
-import { volumeDeRuido } from './ruido.js';
+import { abrirNucleo, ruido } from './nucleo.js';
 
 let V, R;
 const pegar = async (url) => { const r = await fetch(url); if (!r.ok) throw new Error(`HTTP ${r.status}`); return descompactar(r); };
 const responder = {
-  ruido({ lado }) { const d = volumeDeRuido(lado); return [d, [d.buffer]]; },
+  async ruido({ url }) { await abrirNucleo(url); const d = ruido().slice(); return [d, [d.buffer]]; },
   async dados({ ventos, regioes, linhas }) {
     const reg = pegar(regioes); let erro = null;
     for (const url of ventos) { // o mais novo primeiro; se falhar, a cópia que veio com o site
