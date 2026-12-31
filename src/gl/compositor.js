@@ -62,7 +62,7 @@ void main(){ vec2 uv=vUv, n=vec2(0.); float agua=0.; vec4 ar=texture2D(uAr,vUv);
     t=t*.94+ar.b*.30*(1.-t); vec2 c=(vUv-uCalma.xy)/uCalma.zw; c*=c; float calma=1.-smoothstep(.92,1.62,sqrt(sqrt(dot(c*c,vec2(1.))))); t*=1.-calma*uCalmaF; // o traço afina atrás do texto
     vec2 s=vec2(vUv.x*2.-1.,vUv.y*2.-1.)*vec2(uAspecto,1.)-uGota.xy; float r=max(uGota.z,.001); if(uGotaA>0.){ vec2 k=(s-vec2(.10,-.22)*r)/r; t+=uGotaA*(.42*exp(-pow(length(k)-.86,2.)*26.)-.30*exp(-dot(k,k)*1.1))*(1.-calma*.8); }
     p+=vel*vec2(46.)+vec2(0.,ar.b*3.); float e=m>.5?uPasso.y:uPasso.x, tipo=m>.5?uTrama.y:uTrama.x, a=gravar(p,clamp(t,0.,1.),tipo,e);
-    float t2=smoothstep(.60,1.05,dot(texture2D(uLuz,uv+.0016).rgb,LUMA)*uExp*.9+t*.62)*(1.-calma*uCalmaF); // segunda chapa, um tico fora do lugar, como em impressão de verdade
+    float t2=smoothstep(.60,1.05,mix(dot(texture2D(uLuz,uv+.0016).rgb,LUMA)*uExp*.9+t*.62,t*1.04,uSeq))*(1.-calma*uCalmaF); // segunda chapa, um tico fora do lugar, como em impressão de verdade
     vec3 tinta=mix(uTinta[l],uPapel[l],a); vec2 w=mat2(.788,.616,-.616,.788)*(p+1.3)/(e*.92); tinta=mix(tinta,uCorLuz[l],corte(.5+.25*(cos(w.x*6.2832)+cos(w.y*6.2832)),t2)*step(.01,t2));
     tinta=mix(tinta,uCorLuz[l],letra*(1.-calma*uCalmaF*.9)); tinta*=1.+(texture(uRuido,vec3(p*.021,.7)).g-.5)*.10*a; tinta+=uClarao*.10*uPapel[l]; cor=mix(real,tinta,g*(1.-agua)); }
   if(agua>0.){ float b=agua*pow(clamp(length(n),0.,1.),3.); cor*=1.-b*.55*smoothstep(-.9,.7,n.y); cor+=agua*pow(max(0.,dot(normalize(vec3(-n,.6)),normalize(vec3(-.35,.75,.55)))),40.)*vec3(.9,1.,1.1)*(.45+uClarao); }

@@ -81,7 +81,7 @@ export class Ceu {
       olha = 0.40 + p * 0.62; vira = -0.05 + p * 0.10; o.exposicao = 1.12; o.tom.set(1, 1, 0.98); o.nevoa.set(0.34, 0.30, 0.15); o.brilho = 0.55;
     }
     const alto = cam.aspect < 0.8, w = u.uOndeP.value, tex = forte ? this.chuva : this.nome; // largura da palavra em ângulo: cabe sempre na tela
-    if (tex?.isTexture) { u.uPalavra.value = tex; const meia = Math.atan(Math.tan(((alto ? 74 : 58) * Math.PI) / 360) * cam.aspect), larg = Math.min(1.75, meia * 2 * (alto ? 0.94 : 0.90)); w.set(vira, (forte ? 0.40 : 0.30 + larg * 0.13) + (alto ? (forte ? 0.12 : 0.40) : 0) + (forte ? 0 : p * 0.10), larg, forte ? degrau(0.06, 0.2, p) * (1 - degrau(0.5, 0.6, p)) : 1); if (forte) u.uCorP.value.set(0.55, 0.66, 0.95).multiplyScalar(0.7 + this.ultimo * 0.9); else u.uCorP.value.set(1.0, 0.78, 0.42); } else w.w = 0;
+    if (tex?.isTexture) { u.uPalavra.value = tex; const meia = Math.atan(Math.tan(((alto ? 74 : 58) * Math.PI) / 360) * cam.aspect), larg = Math.min(1.75, meia * 2 * (alto ? 0.94 : 0.90)); w.set(vira, forte ? 0.40 + (alto ? 0.12 : 0) : (alto ? 0.92 : 0.64) + p * 0.12, larg, forte ? degrau(0.06, 0.2, p) * (1 - degrau(0.5, 0.6, p)) : 1); if (forte) u.uCorP.value.set(0.55, 0.66, 0.95).multiplyScalar(0.7 + this.ultimo * 0.3); else u.uCorP.value.set(1.0, 0.78, 0.42); } else w.w = 0;
     cam.rotation.set(olha + (cam.aspect < 0.8 ? 0.10 : 0) + o.mouse.y * 0.02, -vira - o.mouse.x * 0.03, 0, 'YXZ'); cam.fov = cam.aspect < 0.8 ? 74 : 58; cam.updateProjectionMatrix();
     u.uDeriva.value = t * (forte ? 0.05 : 0.018);
     // relâmpagos: o primeiro clareia por dentro da nuvem, um em cada dois desce até o chão

@@ -16,8 +16,24 @@ npm run dev
 1. `dados/ventos.py` baixa do GFS (NOAA) só os trechos necessários e gera `ventos.bin` (2,6 MB): vento em 4 alturas, umidade em 3, últimos 5 dias e próximos 3, mais a chuva de 7 dias.
 2. `src/trajeto.worker.js` anda com 60 pontos de ar para trás no tempo, fora da tela, para não travar a página.
 3. `src/historia.js` transforma os números em frases. "Estava na Amazônia" só aparece quando 60% dos caminhos ou mais estavam lá na mesma hora; senão o verbo é "passou", ou "metade do ar".
-4. `src/palco.js` e `src/gl/` desenham as cenas. O rio na tela são linhas de corrente calculadas com o vento das últimas 48 horas.
-5. A próxima chuva vem do Open-Meteo, pedida pelo navegador do visitante. Se ele falhar, entra a chuva do próprio GFS, em blocos de 6 horas.
+4. `src/palco.js` e `src/gl/` desenham as cenas. O rio na tela são linhas de corrente calculadas com o vento das últimas 48 horas. `src/gl/compositor.js` transforma tudo em gravura de duas tintas; só a água mostra a cor real. As tintas, a trama e a entrada de cada capítulo ficam em `src/gl/capitulos.js`.
+5. `nucleo/` guarda as camadas em C++, compiladas para `public/nucleo/nucleo.wasm`. A física anda em passos fixos de 1/120 s.
+6. A próxima chuva vem do Open-Meteo, pedida pelo navegador do visitante. Se ele falhar, entra a chuva do próprio GFS, em blocos de 6 horas.
+
+## Camadas em C++
+
+| Arquivo | O que faz | Custo por quadro |
+| --- | --- | --- |
+| `gota.cpp` | a gota: casca de 642 pontos com molas e volume constante | 0,1 ms |
+| `fluido.cpp` | o ar da tela, que entorta o traço da gravura quando o cursor passa | 0,7 ms |
+| `enxame.cpp` | 20 mil gotículas que formam a árvore, o mapa e os números | 0,4 ms |
+| `fitas.cpp` | as fitas do vento | 0,1 ms |
+| `raio.cpp` | o raio, com galhos | só quando cai |
+| `ruido.cpp` | o volume de ruído das nuvens | uma vez |
+
+O `.wasm` já vai no repositório. Se mudar o C++, rode `sh nucleo/compilar.sh` (precisa de clang com wasm-ld). `node dev/medir-nucleo.mjs` mede cada camada.
+
+O impacto da gota é um filme de 124 quadros a 120 por segundo: simulado em `modelos/impacto.cpp`, fotografado no Blender por `modelos/impacto.py` e juntado por `dados/quadros.py`. A rolagem escolhe o quadro.
 
 ## Publicar
 

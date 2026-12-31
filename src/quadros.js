@@ -8,7 +8,8 @@ export class Quadros {
   /** Formato: número de quadros, tamanho de cada um (uint32), depois os webp em fila. */
   async carregar() { this.vindo ??= (async () => { const r = await fetch(this.url); if (!r.ok) throw new Error(`quadros: HTTP ${r.status}`); const b = await r.arrayBuffer(), v = new DataView(b), n = v.getUint32(0, true); let o = 4 + n * 4; this.fatias = Array.from({ length: n }, (_, i) => { const t = v.getUint32(4 + i * 4, true), f = new Blob([new Uint8Array(b, o, t)], { type: 'image/webp' }); o += t; return f; }); this.n = n; })().catch((e) => console.warn(e.message)); return this.vindo; }
   perto(i) {
-    for (let k = -5; k < 12; k++) { const q = i + k; if (q < 0 || q >= this.n || this.prontos.has(q) || this.pedindo.has(q) || this.pedindo.size > 5) continue; this.pedindo.add(q); createImageBitmap(this.fatias[q], { imageOrientation: 'flipY' }).then((m) => { this.prontos.set(q, m); }).catch(() => {}).finally(() => this.pedindo.delete(q)); }
+    for (let j = 0; j < 20; j++) { const k = j < 3 ? j : j % 2 ? (j >> 1) + 2 : -(j >> 1) + 1, q = i + k; // primeiro os que já vão aparecer
+      if (q < 0 || q >= this.n || this.prontos.has(q) || this.pedindo.has(q) || this.pedindo.size > 5) continue; this.pedindo.add(q); createImageBitmap(this.fatias[q], { imageOrientation: 'flipY' }).then((m) => { this.prontos.set(q, m); }).catch(() => {}).finally(() => this.pedindo.delete(q)); }
     for (const [q, m] of this.prontos) if (Math.abs(q - i) > 16) { m.close(); this.prontos.delete(q); }
   }
   /** p de 0 a 1. Devolve a mistura entre os dois quadros, ou -1 se ainda não há imagem. */

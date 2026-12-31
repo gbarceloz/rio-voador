@@ -130,7 +130,7 @@ function vestir(id) { if (id === tema) return; tema = id; const c = CAP[id]; rai
 function quadro(t) {
   requestAnimationFrame(quadro); const ms = t - antes, dt = Math.min(0.05, ms / 1000); antes = t; if (document.hidden || !palco) return;
   const o = roteiro.avancar(dt); if (roteiro.atual !== capitulo) { marcas[capitulo]?.removeAttribute('aria-current'); capitulo = roteiro.atual; marcas[capitulo]?.setAttribute('aria-current', 'true'); }
-  const c = roteiro.cena('resposta'), passou = scrollY > c.topo + c.alt; som.seguir(o.para && o.k > 0.5 ? o.para : o.de, o.para && o.k > 0.5 ? o.pPara : o.pDe, roteiro.vel); if (passou) return; // o rodapé cobre tudo: não gasta bateria
+  const c = roteiro.cena('resposta'), passou = scrollY > c.topo + c.alt; som.seguir(o.para && o.k > 0.5 ? o.para : o.de, o.para && o.k > 0.5 ? o.pPara : o.pDe, roteiro.vel); if (passou) { vestir('resposta'); return; } // o rodapé cobre tudo: não gasta bateria
   const noMapa = o.de === 'resposta' || (o.para === 'resposta' && o.k > 0.6); if (noMapa && ar) palco.mapa.revela = Math.min(teto, palco.mapa.revela + dt * 38); else if (o.de !== 'resposta' && o.para !== 'resposta') palco.mapa.revela = 0;
   palco.calma.alvo = roteiro.calma(); palco.quadro(dt, o, roteiro.vel); vestir(palco.capitulo); const m = H.num(metros(palco.altitude)); if (m !== alturaDita) { alturaDita = m; $('altura').textContent = `${m} m`; } $('regua').style.setProperty('--p', roteiro.total.toFixed(4)); rotular(noMapa && o.de === 'resposta'); palco.vigiar(ms);
 }
